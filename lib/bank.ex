@@ -1,18 +1,26 @@
 defmodule Bank do
   @moduledoc """
-  Documentation for `Bank`.
+  Thread-safe bank API. All operations go through a single `Bank.Server` process,
+  so balance reads and updates cannot race each other.
+
+  Step 1: open an account and read its balance.
   """
 
   @doc """
-  Hello world.
+  Opens a new account with balance `0`.
 
-  ## Examples
-
-      iex> Bank.hello()
-      :world
-
+  Returns `{:ok, account_id}` where `account_id` is a positive integer.
   """
-  def hello do
-    :world
+  @spec open() :: {:ok, pos_integer()}
+  def open do
+    GenServer.call(Bank.Server, :open)
+  end
+
+  @doc """
+  Returns `{:ok, balance}` for an open account, or `{:error, :not_found}` if the id is unknown.
+  """
+  @spec balance(pos_integer()) :: {:ok, non_neg_integer()} | {:error, :not_found}
+  def balance(account_id) do
+    GenServer.call(Bank.Server, {:balance, account_id})
   end
 end

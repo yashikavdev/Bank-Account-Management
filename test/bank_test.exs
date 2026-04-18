@@ -1,8 +1,5 @@
 defmodule BankTest do
   use ExUnit.Case
-  doctest Bank
 
-  test "greets the world" do
-    assert Bank.hello() == :world
-  end
+  # Feature tests start in step 2.
 end
