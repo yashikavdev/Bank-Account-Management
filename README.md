@@ -10,6 +10,8 @@ Small **OTP** exercise: a thread-safe in-memory bank. All account state lives in
 mix test
 ```
 
+On GitHub, **CI** (`.github/workflows/ci.yml`) runs `mix deps.get`, `mix compile --warnings-as-errors`, and `mix test` on pushes and pull requests to `main` / `master`, on Elixir **1.12** and **1.15** with matching OTP versions.
+
 ## Try in IEx
 
 ```bash
