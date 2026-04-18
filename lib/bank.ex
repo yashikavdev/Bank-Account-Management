@@ -4,6 +4,7 @@ defmodule Bank do
   so balance reads and updates cannot race each other.
 
   Step 1: open an account and read its balance.
+  Step 2: deposit and withdraw (amounts must be positive integers).
   """
 
   @doc """
@@ -22,5 +23,30 @@ defmodule Bank do
   @spec balance(pos_integer()) :: {:ok, non_neg_integer()} | {:error, :not_found}
   def balance(account_id) do
     GenServer.call(Bank.Server, {:balance, account_id})
+  end
+
+  @doc """
+  Adds `amount` to the account balance.
+
+  `amount` must be a positive integer. Returns `{:ok, new_balance}` on success.
+  """
+  @spec deposit(pos_integer(), pos_integer()) ::
+          {:ok, non_neg_integer()}
+          | {:error, :not_found | :invalid_amount}
+  def deposit(account_id, amount) do
+    GenServer.call(Bank.Server, {:deposit, account_id, amount})
+  end
+
+  @doc """
+  Subtracts `amount` from the account balance.
+
+  `amount` must be a positive integer. Returns `{:error, :insufficient_funds}` if the
+  balance would go below zero.
+  """
+  @spec withdraw(pos_integer(), pos_integer()) ::
+          {:ok, non_neg_integer()}
+          | {:error, :not_found | :invalid_amount | :insufficient_funds}
+  def withdraw(account_id, amount) do
+    GenServer.call(Bank.Server, {:withdraw, account_id, amount})
   end
 end
