@@ -61,6 +61,15 @@ defmodule Bank.Server do
   end
 
   @impl true
+  def handle_call(:reset_state_for_tests, _from, state) do
+    if Application.get_env(:bank, :enable_test_reset) == true do
+      {:reply, :ok, %{next_id: 1, accounts: %{}}}
+    else
+      {:reply, {:error, :forbidden}, state}
+    end
+  end
+
+  @impl true
   def handle_call({:withdraw, account_id, amount}, _from, state) do
     with {:ok, balance} <- fetch_open_balance(state, account_id),
          :ok <- validate_positive(amount),
@@ -97,4 +106,9 @@ defmodule Bank.Server do
 
   defp ensure_sufficient_funds(balance, amount) when balance >= amount, do: :ok
   defp ensure_sufficient_funds(_balance, _amount), do: {:error, :insufficient_funds}
+
+  @doc false
+  def reset_for_tests do
+    GenServer.call(__MODULE__, :reset_state_for_tests)
+  end
 end
